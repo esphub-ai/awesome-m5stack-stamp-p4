@@ -1,0 +1,24 @@
+{
+  "id": "bfa11933-7d15-4092-8a0c-3f0cbc942c9c",
+  "name": "Stamp-P4X Hello World",
+  "description": "Switch GPIO18 on or off and blink it from your browser. The dashboard reads back the pin level, pulse count and uptime from the Stamp-P4X. No display or LED required. For a physical light, connect G18 through a 1 kΩ resistor and an LED to GND. Requires Stamp-P4X S013-X with the A172 Stamp-AddOn C6 For P4 and a 2.4 GHz network. Open the device URL in EspHub to use the controls.",
+  "boards": [
+    "m5stack/stamp-p4x"
+  ],
+  "tags": [
+    "interactive"
+  ],
+  "author_id": "esphub",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/blink.png"
+    },
+    {
+      "file": "images/off.png"
+    }
+  ]
+}
