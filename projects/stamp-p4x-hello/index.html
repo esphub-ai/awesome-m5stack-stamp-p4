@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f3ee">
+<title>Hello, Stamp! · GPIO 18</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#20241f;--muted:#60655e;--line:#ddded6;--accent:#c3f46b;font:16px system-ui,-apple-system,sans-serif;color:var(--ink)}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px 16px;background-color:#f4f3ee;background-image:radial-gradient(#d7d8cd 0.8px,transparent 1px);background-size:18px 18px}
+main{width:min(100%,704px);padding:clamp(16px,4vw,32px);border:1px solid #d8d9d2;border-radius:30px;background:#fffffc;box-shadow:0 14px 40px #3539260c,0 3px 5px #35392609}
+header,.brand,.status,.top,.signal,footer,.group,button{display:flex;align-items:center}
+header,.top,footer{justify-content:space-between;gap:8px}
+.brand,.status,.eyebrow,.level,dt,dd,footer{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.brand,.eyebrow,dt{font-size:12px;letter-spacing:.085em;font-weight:700;text-transform:uppercase}
+.brand,.status,.signal{gap:8px}
+.brand svg{width:23px}
+.status{border-radius:40px;padding:7px 11px;background:#f2f2ec;color:var(--muted);font-size:12px}
+.status:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+[data-live=true] .status{background:#ecf7e1;color:#356325}
+[data-live=true] .status:before{background:#5b9d31}
+h1{font-size:clamp(34px,7.4vw,58px);line-height:1.08;letter-spacing:-.065em;margin:23px 0 24px;font-weight:680}
+h1 span{color:#65a438}
+.panel{background:#202620;position:relative;color:#fff;border-radius:20px;padding:22px;isolation:isolate;overflow:hidden}
+.panel:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#343e33,transparent 72%);z-index:-1}
+[data-level="1"] .panel:before{background:radial-gradient(ellipse at 50% 48%,#67522a,transparent 67%)}
+.top{position:relative;z-index:1}.eyebrow{color:#c8cdc3}
+.level{font-size:12px;border:1px solid #ffffff38;color:#eef1ec;border-radius:7px;padding:5px 8px;font-weight:bold}
+[data-level="1"] .level{color:#ffdc74;border-color:#ffe59466}
+.face{display:block;margin:-20px auto -2px;width:min(90%,300px);height:212px;overflow:visible}
+.ray{opacity:0}
+[data-level="1"] .ray{opacity:1}
+#orb{fill:#4a544a;stroke:#69736a}
+[data-level="1"] #orb{fill:url(#glow);stroke:#fff4b6;filter:drop-shadow(0 0 20px #ffbb3875)}
+.awake,[data-level="1"] .asleep{display:none}
+[data-level="1"] .awake{display:block}
+.signal{justify-content:center;font-size:14px;letter-spacing:.02em;font-weight:550;color:#dbdfd8;min-height:21px}
+.group{gap:6px;background:#eeefe9;border-radius:17px;padding:5px;margin:18px 0 24px}
+button{font:inherit;font-size:15px;font-weight:650;color:#535950;justify-content:center;gap:7px;padding:16px 0;background:none;border:0;border-radius:13px;cursor:pointer;flex:1;min-width:0}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+button:not(:disabled):hover{background:#fff}
+button[aria-pressed=true],button[aria-pressed=true]:hover{color:#203315;background:var(--accent);box-shadow:0 2px 6px #38412a18}
+button:focus-visible{outline:3px solid #3673cf;outline-offset:2px}
+button:disabled{cursor:wait;opacity:.65}
+dl{display:grid;grid-template-columns:1fr 1fr 1fr;margin:0 0 22px}
+dl div{padding-left:clamp(12px,4vw,30px);border-left:1px solid var(--line);min-width:0}
+dl div:first-child{padding-left:2px;border:0}
+dt{font-size:11px;color:var(--muted);margin-bottom:7px}
+dd{margin:0;font-weight:600;font-size:clamp(16px,3vw,23px);letter-spacing:-.04em;overflow-wrap:anywhere}
+footer{font-size:12px;color:var(--muted);padding-top:16px;border-top:1px solid var(--line);line-height:1.5}
+footer b{color:var(--ink)}
+#warning{font-size:14px;color:#983d20;margin:0 0 20px}
+@media(max-width:470px){main{border-radius:23px}.panel{padding:16px}.face{height:183px;margin:-6px auto 0}.brand,dt{font-size:10px}.status{font-size:11px}.group{gap:2px;margin:14px 0 22px}button{font-size:14px;padding:14px 0}button svg{width:16px}footer{font-size:11px}dl{grid-template-columns:.9fr 1fr 1.25fr}h1{margin:19px 0}}
+</style>
+</head>
+<body>
+<main data-live="false">
+<header>
+<div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1v22m7-22v22m7-22v22M1 5h22M1 12h22M1 19h22" stroke="#222820" stroke-width="2"/><rect width="18" height="18" x="3" y="3" rx="4" fill="#222820"/><path d="M7 14h3V9h4v5h3" fill="none" stroke="#c3f46b" stroke-width="2"/></svg>Stamp-P4X + C6</div>
+<span id="status" class="status" role="status">Connecting</span>
+</header>
+<h1>Hello, Stamp<span>!</span></h1>
+<section class="panel" aria-label="GPIO 18 readback">
+<div class="top"><span class="eyebrow">GPIO 18</span><span class="level" id="level">—</span></div>
+<svg class="face" viewBox="0 0 300 220" aria-hidden="true">
+<defs><radialGradient id="glow" cx=".4" cy=".28" r=".7"><stop stop-color="#fff396"/><stop offset=".8" stop-color="#ffd449"/><stop offset="1" stop-color="#ffb735"/></radialGradient></defs>
+<g stroke="#c2d0bb" fill="none" stroke-opacity=".12"><circle cx="150" cy="110" r="87"/><circle cx="150" cy="110" r="109" stroke-dasharray="2 6"/><circle cx="150" cy="110" r="132" stroke-opacity=".06"/></g>
+<g class="ray" fill="none" stroke="#ffda69" stroke-width="5" stroke-linecap="round">
+<path id="r" d="M150 29V13"/><use href="#r" transform="rotate(45 150 110)"/><use href="#r" transform="rotate(90 150 110)"/><use href="#r" transform="rotate(135 150 110)"/><use href="#r" transform="rotate(180 150 110)"/><use href="#r" transform="rotate(225 150 110)"/><use href="#r" transform="rotate(270 150 110)"/><use href="#r" transform="rotate(315 150 110)"/>
+</g>
+<circle id="orb" cx="150" cy="110" r="62" stroke-width="2"/>
+<g class="awake" fill="#393018"><ellipse cx="129" cy="100" rx="5.7" ry="10"/><ellipse cx="171" cy="100" rx="5.7" ry="10"/><path d="M126 124q24 29 48 0" fill="none" stroke="#393018" stroke-width="6" stroke-linecap="round"/></g>
+<g class="asleep" fill="none" stroke-linecap="round" stroke="#b8c1b4" stroke-width="5"><path d="M120 102q8 9 17 0m26 0q8 9 17 0m-36 22h12"/></g>
+</svg>
+<div class="signal" id="signal">Waiting for the board</div>
+</section>
+<div class="group" role="group" aria-label="Output mode">
+<button data-mode="off" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>Off</button>
+<button data-mode="on" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9m-5.5-5a9 9 0 1 0 11 0"/></svg>On</button>
+<button data-mode="blink" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h5V7h10v10h5"/></svg>Blink</button>
+</div>
+<p id="warning" hidden role="alert">Board unreachable. Check power and Wi-Fi. Waiting to reconnect…</p>
+<dl><div><dt>Mode</dt><dd id="mode">—</dd></div><div><dt>Pulses</dt><dd id="pulses">—</dd></div><div><dt>Uptime</dt><dd id="uptime">—</dd></div></dl>
+<footer><span><b>Optional LED</b> &nbsp; G18 → 1 kΩ → LED → GND</span><span>3.3 V</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const panel=document.querySelector('main'),buttons=[...document.querySelectorAll('button[data-mode]')];
+let timer,active,writing=false,live=false,blinking=false;
+function render(state){
+  if(!['off','on','blink'].includes(state.mode)||![0,1].includes(state.level)) throw Error('Invalid state');
+  blinking=state.mode==='blink';
+  panel.dataset.level=String(state.level);
+  el('level').textContent=state.level?'HIGH':'LOW';
+  el('signal').textContent=blinking?'Blinking · 1 Hz':state.level?'Output on':'Output off';
+  el('mode').textContent=state.mode[0].toUpperCase()+state.mode.slice(1);
+  el('pulses').textContent=state.pulses.toLocaleString('en-US');
+  const t=state.uptime;
+  el('uptime').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':');
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
+}
+async function update(mode){
+  if(writing) return;
+  clearTimeout(timer);
+  if(active) active.abort();
+  const task=new AbortController();
+  active=task;
+  const timeout=setTimeout(()=>task.abort(),12000);
+  writing=!!mode;
+  if(writing) buttons.forEach(b=>b.disabled=true);
+  try{
+    const res=await fetch('/api/output',{method:mode?'POST':'GET',headers:mode?{'X-Stamp-Mode':mode}:{},cache:'no-store',signal:task.signal});
+    if(!res.ok) throw Error('Offline');
+    const state=await res.json();
+    if(active!==task) return;
+    render(state);
+    live=true;
+  }catch{
+    if(active!==task) return;
+    live=false;
+    panel.dataset.level='';
+    el('level').textContent='—';
+    el('signal').textContent='No signal';
+    for(const id of ['pulses','mode','uptime']) el(id).textContent='—';
+    buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+  }finally{
+    clearTimeout(timeout);
+    if(active===task){
+      active=null; writing=false;
+      panel.dataset.live=String(live);
+      el('status').textContent=live?'Connected':'Offline';
+      el('warning').hidden=live;
+      buttons.forEach(b=>b.disabled=!live);
+      if(!document.hidden) timer=setTimeout(()=>update(),live?(blinking?270:2200):4000);
+    }
+  }
+}
+buttons.forEach(b=>b.onclick=()=>update(b.dataset.mode));
+document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden&&!active)update()});
+update();
+</script>
+</body>
+</html>
